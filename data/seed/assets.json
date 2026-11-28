@@ -1,0 +1,6 @@
+{
+  "P-1": {"name": "Pump 1", "plant": "Plant B", "type": "centrifugal pump", "status": "running"},
+  "P-2": {"name": "Pump 2", "plant": "Plant B", "type": "centrifugal pump", "status": "running"},
+  "P-3": {"name": "Pump 3", "plant": "Plant B", "type": "centrifugal pump", "status": "running"},
+  "C-1": {"name": "Compressor 1", "plant": "Plant A", "type": "air compressor", "status": "running"}
+}

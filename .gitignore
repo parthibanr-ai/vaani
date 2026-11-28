@@ -1,0 +1,11 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.DS_Store
+.vaani_store.json
+*.key
+*.pptx
+*.pdf
+data/ge_upload/
+data/*.wav

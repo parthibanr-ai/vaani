@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaani audit log</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>Vaani audit log</h1><span id="status"></span></header>
+  <main>
+    <form id="load">
+      <label>Access code <input id="code" type="password" required></label>
+      <button>Show the latest 100 entries</button>
+      <p class="note">Read as the supervisor, Meena. <a href="./">Back to Vaani</a></p>
+    </form>
+    <div id="entries"></div>
+  </main>
+  <script src="audit.js"></script>
+</body>
+</html>

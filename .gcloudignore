@@ -1,0 +1,17 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.DS_Store
+.vaani_store.json
+*.key
+*.pptx
+*.pdf
+data/*.wav
+.git/
+tests/
+.vscode/
+docs
+vaani.code-workspace
+data/ge_upload/
+.env.example

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2a5b">
+  <title>Vaani</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="off">
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>Vaani</h1></div>
+    <span id="status" role="status">Not connected</span>
+  </header>
+  <main>
+    <form id="login" class="panel">
+      <h2>Ask. Get the answer. Act.</h2>
+      <p class="lead">Speak in your language while your hands stay on the job.</p>
+      <label>User <select id="user"></select></label>
+      <label>Reply language
+        <select id="language">
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="mr">मराठी (Marathi)</option>
+          <option value="bn">বাংলা (Bengali)</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label>Access code <input id="code" type="password" required autocomplete="current-password"></label>
+      <button class="primary">Start talking</button>
+      <p class="note">Demo with sample data and mock ticketing, stock and record systems.</p>
+      <p class="note"><a href="audit.html">Audit log (supervisor)</a></p>
+    </form>
+
+    <section id="talk" hidden>
+      <div class="stage">
+        <div id="orb" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.6a6 6 0 0 0 5-5.9Z"/></svg>
+        </div>
+        <p id="hint">Connecting</p>
+        <p id="example"></p>
+      </div>
+      <div id="log" aria-live="polite"></div>
+      <div id="sources"></div>
+      <div class="dock">
+        <div id="pending" role="alertdialog" aria-labelledby="pending-title" hidden>
+          <strong id="pending-title">Confirm before saving</strong>
+          <p id="pending-text"></p>
+          <p class="note">Say yes · हाँ · ஆமா, or tap.</p>
+          <div class="row">
+            <button id="yes" class="confirm">Confirm</button>
+            <button id="no" class="secondary">Cancel</button>
+          </div>
+        </div>
+        <button id="stop" class="secondary">End session</button>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
