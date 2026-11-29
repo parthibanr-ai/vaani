@@ -2,6 +2,7 @@
 import time
 
 from app.connectors import records
+from app.tools.confirm import words
 
 STATUSES = ("open", "in_progress", "waiting_part", "resolved")
 SHIFT_SECONDS = 12 * 3600
@@ -21,6 +22,36 @@ def raise_ticket(store, user_id, asset_id, title, description, priority):
                 and record["user"] == user_id and now - record["at"] < SHIFT_SECONDS):
             store.put("safety_records", record_id, {**record, "ticket_id": ticket_id})
     return {"ticket_id": ticket_id}
+
+
+# words that say nothing about which fault it is
+COMMON = set("a an the on at in of and is for from to with again high low medium pump compressor "
+             "issue problem fault".split())
+
+
+def _keywords(title):
+    """Rough stems, so that leak, leaking and leakage match."""
+    found = set()
+    for word in words(title):
+        if word in COMMON or word.isdigit():
+            continue
+        for ending in ("age", "ing", "s"):
+            if word.endswith(ending) and len(word) - len(ending) >= 3:
+                word = word[:-len(ending)]
+                break
+        found.add(word)
+    return found
+
+
+def similar_open(store, asset_id, title):
+    """Unresolved tickets on this equipment that look like the same fault, oldest first.
+    A word match, so it can miss a fault described in different words."""
+    wanted = _keywords(title)
+    found = [(doc["created_at"], ticket_id, doc["title"])
+             for ticket_id, doc in store.all("tickets").items()
+             if doc["asset_id"] == asset_id and doc["status"] != "resolved"
+             and wanted & _keywords(doc["title"])]
+    return [(ticket_id, existing) for _, ticket_id, existing in sorted(found)]
 
 
 def update(store, ticket_id, **changes):

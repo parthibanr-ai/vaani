@@ -34,7 +34,8 @@ DECLARATIONS = [
           {"part": {**S, "description": "Part number, or English part name such as 'seal'"}},
           ["part"]),
     _decl("raise_ticket", "Propose a maintenance ticket. Needs spoken confirmation.",
-          {"asset_id": ASSET, "title": S, "description": S,
+          {"asset_id": ASSET, "title": {**S, "description": "Short fault title in English"},
+           "description": S,
            "priority": {"type": "string", "enum": LEVELS},
            "part_id": {**S, "description": "Spare part the job needs, if the procedures name one, "
                                            "for example MS-45 for a pump seal"}},
@@ -165,6 +166,7 @@ class ToolRouter:
         self.store, self.knowledge, self.user, self.emit = store, knowledge, user, emit
         self.gate = ConfirmationGate()
         self.low_stock: set[str] = set()  # part_ids seen low in this session
+        self.done: dict[str, dict] = {}  # action_id -> reply, for repeated confirms
 
     def _audit(self, event, **detail):
         audit.record(self.store, self.user.id, event, detail)
@@ -225,13 +227,38 @@ class ToolRouter:
         if name == "shift_summary":
             return self._shift_summary()
 
-        pending = self.gate.propose(name, args, summarise(self.store, name, args))
-        self._audit("proposed", tool=name, args=args, action_id=pending.id)
+        summary = summarise(self.store, name, args)
+        known, warning = self._already_there(name, args)
+        if warning:
+            summary = f"{warning} {summary}"
+        pending = self.gate.propose(name, args, summary, frozenset(known))
+        self._audit("proposed", tool=name, args=args, action_id=pending.id, similar=sorted(known))
         await self.emit({"type": "pending", "action_id": pending.id, "summary": pending.summary})
-        return {"status": "needs_confirmation", "action_id": pending.id,
-                "summary": pending.summary,
-                "message": "Nothing is written yet. Say this summary once, translated into the "
-                           "session language, and ask for a yes."}
+        reply = {"status": "needs_confirmation", "action_id": pending.id,
+                 "summary": pending.summary,
+                 "message": "Nothing is written yet. Say this summary once, translated into the "
+                            "session language, and ask for a yes."}
+        if known:
+            reply["must_say"] = (f"First say that {', '.join(sorted(known))} already exists for "
+                                 "this, then ask whether to create another one anyway.")
+        return reply
+
+    def _already_there(self, name, args):
+        """Return (ids, warning) for records that this write would probably duplicate."""
+        if name == "raise_ticket":
+            found = ticketing.similar_open(self.store, args["asset_id"], args["title"])
+            if found:
+                listed = ", ".join(f"{ticket_id} ({title})" for ticket_id, title in found[:3])
+                return ([ticket_id for ticket_id, _ in found],
+                        f"{listed} is already open on this equipment. Create ANOTHER?")
+        if name == "request_part":
+            request = inventory.outstanding_request(self.store, args["part_id"])
+            if request:
+                state = request["status"].replace("_", " ")
+                return ([request["request_id"]],
+                        f"ALREADY REQUESTED: {request['request_id']} for {args['part_id']} is "
+                        f"{state}. Ask for MORE anyway?")
+        return [], ""
 
     def _on_order(self, part_id):
         request = inventory.outstanding_request(self.store, part_id)
@@ -277,8 +304,16 @@ class ToolRouter:
                         "words, then resolved work and purchases waiting. Add nothing else.",
         }
 
+    def _repeat(self, action_id):
+        return {**self.done[action_id],
+                "message": "This was already saved once. Nothing new was written."}
+
     async def _confirm(self, action_id):
+        if action_id in self.done:
+            return self._repeat(action_id)
         pending, verdict = await self.gate.take_by_voice(action_id)
+        if action_id in self.done:  # tapped while we were waiting for the spoken answer
+            return self._repeat(action_id)
         if pending:
             return await self._execute(pending, "voice")
         self._audit("not_confirmed", action_id=action_id, reason=verdict,
@@ -301,43 +336,59 @@ class ToolRouter:
         return {"status": "cancelled"}
 
     async def _execute(self, pending, how):
+        """Write everything first, with no await, then report. A cancelled tool call or a
+        dropped connection can then lose the report but never half of the write."""
         if not self.user.can(pending.tool):
             return {"error": "permission_denied"}
         error = validate(self.store, pending.tool, pending.args)  # may have changed since read-back
+        if not error:
+            new = set(self._already_there(pending.tool, pending.args)[0]) - pending.known
+            if new:
+                error = (f"{', '.join(sorted(new))} was created for this after the read-back. "
+                         "Tell the user; propose again only if they still want another.")
         if error:
+            await self.emit({"type": "action_result", "action_id": pending.id,
+                             "status": "cancelled"})
             return {"status": "not_executed", "reason": error}
         result = EXECUTORS[pending.tool](self.store, self.user, pending.args)
         self._audit("executed", tool=pending.tool, args=pending.args, result=result, via=how)
-        await self.emit({"type": "action_result", "action_id": pending.id,
-                         "status": "done", "result": result})
         reply = {"status": "done", **result}
+        self.done[pending.id] = reply
+        events = [{"type": "action_result", "action_id": pending.id,
+                   "status": "done", "result": result}]
         if pending.tool == "raise_ticket":
-            reply.update(await self._reorder(result["ticket_id"], pending.args))
+            extra, event = self._reorder(result["ticket_id"], pending.args)
+            reply.update(extra)
+            if event:
+                events.append(event)
         if pending.tool == "request_part":
             reply["must_say"] = (f"Say request {result['request_id']} was sent to "
                                  f"{result['sent_to']} for approval. It is not ordered yet.")
+        for event in events:
+            await self.emit(event)
         return reply
 
-    async def _reorder(self, ticket_id, args):
-        """After a ticket is saved, send any low spare it needs for approval."""
+    def _reorder(self, ticket_id, args):
+        """After a ticket is saved, send any low spare it needs for approval.
+        Return (extra reply fields, screen event or None)."""
         asset_id = args["asset_id"]
         part_id = args.get("part_id")
         if not (part_id and inventory.fits(self.store, part_id, asset_id)):
             part_id = next((p for p in sorted(self.low_stock)
                             if inventory.fits(self.store, p, asset_id)), None)
         if not part_id:
-            return {}
+            return {}, None
         approver = auth.approver_for(self.user)
         request = inventory.reorder_for_ticket(
             self.store, self.user.id, ticket_id, part_id, approver.id)
         if not request:
-            return {}
+            return {}, None
         request_id = request["request_id"]
         if request["created"]:
             self._audit("auto_purchase_request", request_id=request_id, part_id=part_id,
                         quantity=request["quantity"], ticket_id=ticket_id, approver=approver.id)
-        await self.emit({"type": "purchase", "request_id": request_id, "part_id": part_id,
-                         "approver": approver.name, "created": request["created"]})
+        event = {"type": "purchase", "request_id": request_id, "part_id": part_id,
+                 "approver": approver.name, "created": request["created"]}
         stock = "is out of stock, so the ticket is waiting for the part" \
             if request["out_of_stock"] else "stock is low"
         sent = (f"purchase request {request_id} has been sent to {approver.name} for approval"
@@ -345,4 +396,4 @@ class ToolRouter:
                 f"purchase request {request_id} is already {request['status'].replace('_', ' ')}")
         return {"purchase_request_id": request_id,
                 "must_say": f"After giving the ticket ID, say that {part_id} {stock} and {sent}. "
-                            "Do not ask the user anything about purchasing."}
+                            "Do not ask the user anything about purchasing."}, event

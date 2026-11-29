@@ -60,6 +60,7 @@ class Pending:
     tool: str
     args: dict
     summary: str
+    known: frozenset = frozenset()  # similar records the user was told about
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:8])
     created: float = field(default_factory=time.monotonic)
     model_spoke: bool = False
@@ -73,8 +74,8 @@ class ConfirmationGate:
         self._heard = asyncio.Event()
         self.last_heard = ""
 
-    def propose(self, tool, args, summary) -> Pending:
-        self.pending = Pending(tool, args, summary)  # replaces any earlier proposal
+    def propose(self, tool, args, summary, known=frozenset()) -> Pending:
+        self.pending = Pending(tool, args, summary, known)  # replaces any earlier proposal
         self._heard.clear()
         return self.pending
 
