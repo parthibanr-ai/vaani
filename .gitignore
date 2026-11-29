@@ -9,3 +9,5 @@ __pycache__/
 *.pdf
 data/ge_upload/
 data/*.wav
+docs/ARCHITECTURE.md
+docs/DEMO_PLAN.md

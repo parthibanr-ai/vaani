@@ -3,8 +3,6 @@
 Voice agent for field and plant teams: ask in Hindi/Tamil/English mix, get a cited answer,
 act after a spoken yes. Sample data and **mock** ticketing, stock and record systems.
 
-See [architecture](docs/ARCHITECTURE.md) and the [demo plan](docs/DEMO_PLAN.md).
-
 ## Run locally
 
     export PATH="$HOME/.local/bin:$PATH"
