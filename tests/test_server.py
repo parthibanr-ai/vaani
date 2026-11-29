@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
@@ -7,6 +9,7 @@ from app.auth import USERS
 from app.connectors import ticketing
 from app.live_session import live_config
 from app.main import app, store
+from app.prompt import LANGUAGES
 
 
 @pytest.fixture
@@ -49,3 +52,9 @@ def test_tickets_need_access_code_and_list_newest_first(client):
     assert listed[0]["asset_name"] == "Pump 3"
     assert client.get("/api/tickets", headers={**ok, "x-access-code": "no"}).status_code == 403
     assert client.get("/api/tickets", headers={**ok, "x-user": "nobody"}).status_code == 403
+
+
+def test_every_language_in_the_menu_is_known_to_the_server():
+    page = (config.ROOT / "web" / "index.html").read_text()
+    menu = page.split('<select id="language">')[1].split("</select>")[0]
+    assert re.findall(r'value="(\w+)"', menu) == list(LANGUAGES)

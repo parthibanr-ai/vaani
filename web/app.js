@@ -33,7 +33,7 @@ function translate() {
 
 try {
   const saved = localStorage.getItem("vaani-language");
-  if (STRINGS[saved]) $("language").value = saved;
+  if ([...$("language").options].some((o) => o.value === saved)) $("language").value = saved;
 } catch { /* storage blocked: keep the default */ }
 translate();
 $("language").addEventListener("change", () => {
@@ -73,6 +73,7 @@ function element(tag, className, text) {
 function addText(role, text) {
   if (!lines[role]) {
     lines[role] = element("div", `line ${role}`);
+    lines[role].dir = "auto";  // Urdu, Sindhi and Kashmiri run right to left
     $("log").append(lines[role]);
   }
   lines[role].textContent += text;

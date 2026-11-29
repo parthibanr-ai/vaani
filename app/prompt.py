@@ -1,5 +1,27 @@
-LANGUAGES = {"hi": "Hindi", "ta": "Tamil", "te": "Telugu", "kn": "Kannada",
-             "mr": "Marathi", "bn": "Bengali", "en": "English"}
+# English and 20 of India's 22 scheduled languages (Manipuri and Santali replied badly). Only Hindi, Tamil and English are voice-tested.
+LANGUAGES = {
+    "hi": "Hindi",
+    "ta": "Tamil",
+    "en": "English",
+    "as": "Assamese",
+    "bn": "Bengali",
+    "brx": "Bodo",
+    "doi": "Dogri (written in Devanagari script)",
+    "gu": "Gujarati",
+    "kn": "Kannada",
+    "ks": "Kashmiri",
+    "kok": "Konkani (written in Devanagari script)",
+    "mai": "Maithili (written in Devanagari script)",
+    "ml": "Malayalam",
+    "mr": "Marathi",
+    "ne": "Nepali",
+    "or": "Odia",
+    "pa": "Punjabi",
+    "sa": "Sanskrit",
+    "sd": "Sindhi",
+    "te": "Telugu",
+    "ur": "Urdu",
+}
 
 
 WRITE_TOOLS = ("raise_ticket", "log_fault", "update_record", "request_part", "resolve_ticket",
