@@ -26,6 +26,7 @@ FILLER = set(
     "purchase request कीजिए करिए करदो रेज रेज़ क्रिएट सबमिट प्लीज़ प्लीज पर्चेज परचेज "
     "रिक्वेस्ट गो इट ரைஸ் பண்ணலாம் ப்ளீஸ் "
     "tip record this that them update change fault log entry rakh lo li lijiye karlo "
+    "close resolve it request send ask क्लोज़ क्लोज रिज़ॉल्व रिक्वेस्ट भेज भेजो दें க்ளோஸ் அனுப்புங்க "
     "सेव लॉग टिप रिकॉर्ड अपडेट एंट्री फॉल्ट इसे इसको ये यह वो रख लो लीजिए लिख करलो "
     "சேவ் லாக் டிப் பதிவு இத இதை வெச்சுக்கோங்க".split()
 )

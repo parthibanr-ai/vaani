@@ -6,19 +6,21 @@
   <meta name="theme-color" content="#0b2a5b">
   <title>Vaani</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-state="off">
   <header>
     <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>Vaani</h1></div>
-    <span id="status" role="status">Not connected</span>
+    <span id="status" role="status" data-t="notConnected">Not connected</span>
   </header>
   <main>
     <form id="login" class="panel">
-      <h2>Ask. Get the answer. Act.</h2>
-      <p class="lead">Speak in your language while your hands stay on the job.</p>
-      <label>User <select id="user"></select></label>
-      <label>Reply language
+      <h2 data-t="tagline">Ask. Get the answer. Act.</h2>
+      <p class="lead" data-t="lead">Speak in your language while your hands stay on the job.</p>
+      <label><span data-t="user">User</span> <select id="user"></select></label>
+      <label><span data-t="language">Reply language</span>
         <select id="language">
           <option value="hi">हिन्दी (Hindi)</option>
           <option value="ta">தமிழ் (Tamil)</option>
@@ -29,36 +31,88 @@
           <option value="en">English</option>
         </select>
       </label>
-      <label>Access code <input id="code" type="password" required autocomplete="current-password"></label>
-      <button class="primary">Start talking</button>
-      <p class="note">Demo with sample data and mock ticketing, stock and record systems.</p>
-      <p class="note"><a href="audit.html">Audit log (supervisor)</a></p>
+      <label><span data-t="code">Access code</span> <input id="code" type="password" required autocomplete="current-password"></label>
+      <label><span data-t="equipment">Equipment (optional)</span>
+        <span class="pick">
+          <select id="asset" class="asset-select"><option value="" data-t="notChosen">Not chosen</option></select>
+          <button type="button" class="secondary scan" data-t="scan" hidden>Scan QR</button>
+        </span>
+      </label>
+      <button class="primary" data-t="start">Start talking</button>
+      <p class="note" data-t="demo">Demo with sample data and mock ticketing, stock and record systems.</p>
+      <div class="row">
+        <button type="button" class="secondary show-tickets" data-t="tickets">Tickets</button>
+        <button type="button" class="secondary show-approvals" data-t="approvals" hidden>Approvals</button>
+        <button type="button" id="install" class="secondary" data-t="install" hidden>Install app</button>
+      </div>
+      <p class="note" id="install-ios" data-t="installIos" hidden></p>
+      <p class="note"><a href="audit.html" data-t="audit">Audit log (supervisor)</a> ·
+        <a href="labels.html" data-t="labels">Equipment QR labels</a></p>
     </form>
 
     <section id="talk" hidden>
+      <div class="pick">
+        <select class="asset-select" data-label="equipment"><option value="" data-t="notChosen">Not chosen</option></select>
+        <button type="button" class="secondary scan" data-t="scan" hidden>Scan QR</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="hold-mode"> <span data-t="holdMode">Hold to talk (noisy site)</span></label>
       <div class="stage">
         <div id="orb" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.6a6 6 0 0 0 5-5.9Z"/></svg>
         </div>
         <p id="hint">Connecting</p>
-        <p id="example"></p>
+        <div id="examples" hidden>
+          <p class="note" data-t="orTap">Or tap a question:</p>
+          <div id="asks"></div>
+        </div>
       </div>
       <div id="log" aria-live="polite"></div>
       <div id="sources"></div>
       <div class="dock">
         <div id="pending" role="alertdialog" aria-labelledby="pending-title" hidden>
-          <strong id="pending-title">Confirm before saving</strong>
+          <strong id="pending-title" data-t="confirmTitle">Confirm before saving</strong>
           <p id="pending-text"></p>
-          <p class="note">Say yes · हाँ · ஆமா, or tap.</p>
+          <p class="note" id="pending-note"></p>
           <div class="row">
-            <button id="yes" class="confirm">Confirm</button>
-            <button id="no" class="secondary">Cancel</button>
+            <button id="yes" class="confirm" data-t="confirm">Confirm</button>
+            <button id="no" class="secondary" data-t="cancel">Cancel</button>
           </div>
         </div>
-        <button id="stop" class="secondary">End session</button>
+        <button type="button" id="hold" class="primary" data-t="holdButton" aria-pressed="false" hidden>Hold to speak</button>
+        <div class="row">
+          <button class="secondary show-tickets" data-t="tickets">Tickets</button>
+          <button class="secondary show-approvals" data-t="approvals" hidden>Approvals</button>
+          <button id="stop" class="secondary" data-t="end">End session</button>
+        </div>
       </div>
     </section>
   </main>
+  <dialog id="tickets" aria-labelledby="tickets-title">
+    <div class="sheet-head">
+      <h2 id="tickets-title" data-t="tickets">Tickets</h2>
+      <button type="button" class="secondary close-sheet" data-t="close">Close</button>
+    </div>
+    <p class="note sheet-note" role="status"></p>
+    <div class="sheet-list"></div>
+  </dialog>
+  <dialog id="approvals" aria-labelledby="approvals-title">
+    <div class="sheet-head">
+      <h2 id="approvals-title" data-t="approvals">Approvals</h2>
+      <button type="button" class="secondary close-sheet" data-t="close">Close</button>
+    </div>
+    <p class="note sheet-note" role="status"></p>
+    <div class="sheet-list"></div>
+  </dialog>
+  <dialog id="scanner" aria-labelledby="scanner-title">
+    <div class="sheet-head">
+      <h2 id="scanner-title" data-t="scan">Scan QR</h2>
+      <button type="button" class="secondary close-sheet" data-t="close">Close</button>
+    </div>
+    <p class="note sheet-note" role="status"></p>
+    <video id="scan-video" playsinline muted></video>
+  </dialog>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="records.js"></script>
 </body>
 </html>

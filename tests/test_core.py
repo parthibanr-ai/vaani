@@ -161,16 +161,6 @@ def test_results_state_what_must_be_said(store):
     assert "LOW" not in run(r.dispatch("check_stock", {"part": "BR-6310"}))["must_say"]
 
 
-def test_ticket_result_offers_purchase_when_stock_low(store):
-    r = router(store)
-
-    async def flow():
-        await r.dispatch("check_stock", {"part": "MS-45"})
-        return await propose_and_answer(r, "haan")
-
-    assert "purchase request" in run(flow())["must_say"]
-
-
 def test_unknown_part_is_not_reported_as_out_of_stock(store):
     result = run(router(store).dispatch("check_stock", {"part": "separator element"}))
     assert not result["found"] and "no stock record" in result["must_say"]

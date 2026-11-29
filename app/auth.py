@@ -4,12 +4,14 @@ from dataclasses import dataclass
 
 from app import config
 
-READ = {"search_knowledge", "check_stock"}
-FIELD = {"raise_ticket", "log_fault", "save_field_note", "create_purchase_request"}
+READ = {"search_knowledge", "check_stock", "list_tickets", "shift_summary"}
+FIELD = {"raise_ticket", "log_fault", "save_field_note", "request_part", "resolve_ticket",
+         "record_safety_steps"}
+# decide_purchase is deliberately a screen action only: no voice tool can approve spending
 ROLE_TOOLS = {
     "viewer": READ,
     "technician": READ | FIELD,
-    "supervisor": READ | FIELD | {"update_record"},
+    "supervisor": READ | FIELD | {"update_record", "set_ticket_status", "decide_purchase"},
 }
 
 
@@ -32,6 +34,12 @@ USERS = {
         User("guest", "Guest", "viewer", "Plant B"),
     )
 }
+
+
+def approver_for(user: User) -> User:
+    """The supervisor at the user's plant, else any supervisor."""
+    supervisors = [u for u in USERS.values() if u.can("decide_purchase")]
+    return next((u for u in supervisors if u.plant == user.plant), supervisors[0])
 
 
 def check_access_code(code: str) -> bool:

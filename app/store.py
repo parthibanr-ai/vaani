@@ -61,12 +61,13 @@ class FirestoreStore:
 
 
 def seed(store):
-    """Load sample assets and stock without overwriting existing records."""
+    """Load sample assets and stock. Existing values win; only missing fields are added."""
     for collection in ("assets", "stock"):
         items = json.loads((config.DATA_DIR / "seed" / f"{collection}.json").read_text())
         for doc_id, doc in items.items():
-            if store.get(collection, doc_id) is None:
-                store.put(collection, doc_id, doc)
+            existing = store.get(collection, doc_id) or {}
+            if doc.keys() - existing.keys():
+                store.put(collection, doc_id, {**doc, **existing})
 
 
 def create_store():

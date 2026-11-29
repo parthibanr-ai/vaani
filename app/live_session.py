@@ -14,10 +14,10 @@ log = logging.getLogger("vaani.live")
 MAX_FAILURES = 3
 
 
-def live_config(user, handle=None, language="hi"):
+def live_config(user, handle=None, language="hi", asset=None):
     return types.LiveConnectConfig(
         response_modalities=["AUDIO"],
-        system_instruction=system_instruction(user, language),
+        system_instruction=system_instruction(user, language, asset),
         tools=[types.Tool(function_declarations=DECLARATIONS)],
         input_audio_transcription=types.AudioTranscriptionConfig(),
         output_audio_transcription=types.AudioTranscriptionConfig(),
@@ -28,9 +28,9 @@ def live_config(user, handle=None, language="hi"):
 
 
 class Bridge:
-    def __init__(self, ws: WebSocket, client, router, language="hi"):
+    def __init__(self, ws: WebSocket, client, router, language="hi", asset=None):
         self.ws, self.client, self.router = ws, client, router
-        self.language = language
+        self.language, self.asset = language, asset
         self.session = None
         self.handle = None
         self.tool_tasks: dict[str, asyncio.Task] = {}
@@ -82,8 +82,20 @@ class Bridge:
             if result["status"] == "cancelled" and self.session:
                 await self.session.send_realtime_input(
                     text="[App notice] The user tapped Cancel. Nothing was written.")
+        elif kind == "asset":
+            asset_id = str(data.get("id", ""))
+            doc = self.router.store.get("assets", asset_id) if asset_id else None
+            self.asset = {"id": asset_id, **doc} if doc else None
+            if self.asset and self.session:
+                await self.session.send_realtime_input(
+                    text=f"[App notice] The user selected {doc['name']} ({asset_id}). If they do "
+                         "not name equipment, they mean this one. Acknowledge in a few words.")
         elif kind == "text" and self.session:
-            await self.session.send_realtime_input(text=str(data.get("text", ""))[:1000])
+            text = str(data.get("text", "")).strip()[:1000]
+            if text:
+                await self.session.send_realtime_input(text=text)
+                audit.record(self.router.store, self.router.user.id, "utterance",
+                             {"text": text, "via": "tap"})
 
     async def _from_model(self):
         failures = 0
@@ -91,7 +103,8 @@ class Bridge:
             try:
                 async with self.client.aio.live.connect(
                         model=config.LIVE_MODEL,
-                        config=live_config(self.router.user, self.handle, self.language)) as session:
+                        config=live_config(self.router.user, self.handle, self.language,
+                                           self.asset)) as session:
                     self.session = session
                     await self.emit({"type": "ready"})
                     reconnect = False

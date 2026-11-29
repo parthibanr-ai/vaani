@@ -1,5 +1,5 @@
 {
-  "MS-45": {"name": "Mechanical seal for pump", "plant": "Plant B", "quantity": 4, "reorder_level": 5},
-  "BR-6310": {"name": "Pump bearing", "plant": "Plant B", "quantity": 12, "reorder_level": 4},
-  "AF-09": {"name": "Compressor intake air filter", "plant": "Plant A", "quantity": 1, "reorder_level": 3}
+  "MS-45": {"name": "Mechanical seal for pump", "plant": "Plant B", "quantity": 4, "reorder_level": 5, "fits": ["P-1", "P-2", "P-3"]},
+  "BR-6310": {"name": "Pump bearing", "plant": "Plant B", "quantity": 12, "reorder_level": 4, "fits": ["P-1", "P-2", "P-3"]},
+  "AF-09": {"name": "Compressor intake air filter", "plant": "Plant A", "quantity": 1, "reorder_level": 3, "fits": ["C-1"]}
 }

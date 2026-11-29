@@ -25,6 +25,19 @@ Spoken test files (synthetic voices; also test with real people):
     .venv/bin/python -m scripts.smoke_live data/hi.wav
     .venv/bin/python -m scripts.smoke_live data/ta.wav
 
+## Roles and workflows
+
+- **Technician:** raises tickets, records isolation steps, asks for parts, closes tickets with what
+  fixed it (the fix becomes a searchable tip), adds photos, hears a shift handover. Never decides a
+  purchase.
+- **Automatic reorder:** when a saved ticket needs a spare below its reorder level, the server (not
+  the model) raises one request for approval, topping up to twice the level. An outstanding request
+  for the same part is reused.
+- **Supervisor:** approves or rejects requests and marks them received (screen only, never by voice),
+  and changes ticket status.
+- **Equipment labels:** `python -m scripts.make_labels` writes `web/labels.html`, printable QR links.
+  In-app scanning appears only in browsers with `BarcodeDetector`; elsewhere use the phone camera.
+
 ## Knowledge providers
 
 - `KNOWLEDGE_PROVIDER=local`: keyword search over `data/knowledge`. For development and fallback.
@@ -40,3 +53,6 @@ Spoken test files (synthetic voices; also test with real people):
 
 - Demo login: anyone with the access code can pick any role. Real use needs real identity.
 - `STORE=memory` forgets everything on restart.
+- Approval is only as trustworthy as the demo login, and a supervisor can approve a request they
+  raised themselves.
+- Safety records are what the user said they did, not proof.

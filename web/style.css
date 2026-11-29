@@ -45,13 +45,14 @@ body[data-state="speaking"] #orb { background: var(--ok); animation: pulse 1.2s 
 @keyframes pulse { 50% { box-shadow: 0 0 0 16px color-mix(in srgb, var(--ok) 22%, transparent); } }
 @media (prefers-reduced-motion: reduce) { #orb { animation: none !important; transition: none; } }
 #hint { margin: 0; font-weight: 600; font-size: 1.1rem; }
-#example { margin: 6px 0 0; color: var(--muted); }
+#asks { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+button.ask { min-height: 48px; font-size: .95rem; font-weight: 400; text-align: left; }
 /* Once the conversation starts, give the room to the words. */
 #talk:has(#log:not(:empty)) .stage { padding: 0; }
 #talk:has(#log:not(:empty)) #orb { width: 64px; height: 64px; margin: 8px auto 8px; }
 #talk:has(#log:not(:empty)) #orb svg { width: 30px; height: 30px; }
 #talk:has(#log:not(:empty)) #hint { font-size: .95rem; }
-#talk:has(#log:not(:empty)) #example { display: none; }
+#talk:has(#log:not(:empty)) #examples { display: none; }
 
 #log { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .line, .event { padding: 10px 14px; border-radius: 14px; overflow-wrap: anywhere; scroll-margin: 90px 0 260px; }
@@ -61,7 +62,7 @@ body[data-state="speaking"] #orb { background: var(--ok); animation: pulse 1.2s 
 .event.done { color: var(--ok); border-color: var(--ok); }
 .event.cancelled { color: var(--muted); }
 
-#sources:not(:empty)::before { content: "Sources"; display: block; margin: 20px 0 8px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+#sources:not(:empty)::before { content: var(--sources-label, "Sources"); display: block; margin: 20px 0 8px; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .card { padding: 12px 14px; margin-bottom: 8px; }
 details.card summary { cursor: pointer; }
 .chip { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px; background: var(--mine); font-weight: 700; font-size: .85rem; }
@@ -75,3 +76,29 @@ details.card summary { cursor: pointer; }
 #pending-text { font-size: 1.1rem; }
 .row { display: flex; gap: 10px; margin-top: 12px; }
 .row button { flex: 1; }
+
+dialog { width: min(640px, 100% - 24px); max-height: 85dvh; padding: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 14px; }
+dialog::backdrop { background: rgba(0,0,0,.5); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.sheet-head h2 { margin: 0; font-size: 1.2rem; }
+.ticket-head { display: flex; justify-content: space-between; align-items: center; }
+.row { flex-wrap: wrap; }
+.pick { display: flex; gap: 8px; align-items: end; }
+.pick select { flex: 1; min-width: 0; }
+.pick button { min-height: 48px; font-size: .95rem; white-space: nowrap; }
+.toggle { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-weight: 400; }
+.toggle input { width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; }
+#hold { min-height: 72px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#hold[aria-pressed="true"] { background: var(--ok); }
+dialog h3 { margin: 14px 0 8px; font-size: .85rem; color: var(--muted); }
+.state { font-size: .8rem; font-weight: 700; color: var(--muted); }
+.state.waiting_part, .state.pending_approval { color: var(--warn); }
+.state.resolved, .state.approved, .state.received { color: var(--ok); }
+.card small.urgent { color: var(--warn); font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+button.small { min-height: 44px; padding: 8px 14px; font-size: .9rem; }
+.actions select { width: auto; flex: 1; min-height: 44px; margin: 0; }
+.resolve { margin-top: 10px; }
+textarea { width: 100%; margin-bottom: 8px; padding: 10px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.photo, #scan-video { display: block; width: 100%; margin-top: 10px; border-radius: 10px; }
+.event button { margin-left: 10px; }
