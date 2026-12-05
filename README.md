@@ -13,6 +13,11 @@ act after a spoken yes. Sample data and **mock** ticketing, stock and record sys
 
 Open http://localhost:8000. The microphone works on localhost or HTTPS only.
 
+Or run it in the background (log in `.run/server.log`):
+
+    scripts/start.sh                 # PORT=8001 scripts/start.sh for another port
+    scripts/stop.sh
+
 ## Test
 
     .venv/bin/python -m pytest

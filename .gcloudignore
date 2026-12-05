@@ -15,3 +15,4 @@ docs
 vaani.code-workspace
 data/ge_upload/
 .env.example
+.run/
